@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import { api } from '../../api';
 
-const Add = ({ employees, setEmployees, setIsAdding }) => {
+const Add = ({ setEmployees, setIsAdding, onUnauthorized }) => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [salary, setSalary] = useState('');
   const [date, setDate] = useState('');
 
-  const handleAdd = e => {
+  const handleAdd = async e => {
     e.preventDefault();
 
     if (!firstName || !lastName || !email || !salary || !date) {
@@ -20,28 +21,15 @@ const Add = ({ employees, setEmployees, setIsAdding }) => {
       });
     }
 
-    const id = employees.length + 1;
-    const newEmployee = {
-      id,
-      firstName,
-      lastName,
-      email,
-      salary,
-      date,
-    };
-
-    employees.push(newEmployee);
-    localStorage.setItem('employees_data', JSON.stringify(employees));
-    setEmployees(employees);
-    setIsAdding(false);
-
-    Swal.fire({
-      icon: 'success',
-      title: 'Added!',
-      text: `${firstName} ${lastName}'s data has been Added.`,
-      showConfirmButton: false,
-      timer: 1500,
-    });
+    try {
+      const data = await api('/employees', { method: 'POST', body: JSON.stringify({ firstName, lastName, email, salary, date }) });
+      setEmployees(current => [...current, data.employee]);
+      setIsAdding(false);
+      Swal.fire({ icon: 'success', title: 'Added!', text: `${firstName} ${lastName}'s data has been added.`, showConfirmButton: false, timer: 1500 });
+    } catch (error) {
+      if (error.status === 401) onUnauthorized();
+      else Swal.fire({ icon: 'error', title: 'Add failed', text: error.message });
+    }
   };
 
   return (

@@ -1,5 +1,8 @@
 # dependencies
 /node_modules
+/server/node_modules
+/infra/node_modules
+/infra/cdk.out
 /.pnp
 .pnp.js
 
@@ -13,6 +16,8 @@
 .DS_Store
 .workbuddy/
 .env.local
+.env
+/server/.env
 .env.development.local
 .env.test.local
 .env.production.local

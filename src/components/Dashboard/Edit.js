@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
+import { api } from '../../api';
 
-const Edit = ({ employees, selectedEmployee, setEmployees, setIsEditing }) => {
+const Edit = ({ selectedEmployee, setEmployees, setIsEditing, onUnauthorized }) => {
   const id = selectedEmployee.id;
 
   const [firstName, setFirstName] = useState(selectedEmployee.firstName);
@@ -10,7 +11,7 @@ const Edit = ({ employees, selectedEmployee, setEmployees, setIsEditing }) => {
   const [salary, setSalary] = useState(selectedEmployee.salary);
   const [date, setDate] = useState(selectedEmployee.date);
 
-  const handleUpdate = e => {
+  const handleUpdate = async e => {
     e.preventDefault();
 
     if (!firstName || !lastName || !email || !salary || !date) {
@@ -22,33 +23,15 @@ const Edit = ({ employees, selectedEmployee, setEmployees, setIsEditing }) => {
       });
     }
 
-    const employee = {
-      id,
-      firstName,
-      lastName,
-      email,
-      salary,
-      date,
-    };
-
-    for (let i = 0; i < employees.length; i++) {
-      if (employees[i].id === id) {
-        employees.splice(i, 1, employee);
-        break;
-      }
+    try {
+      const data = await api(`/employees/${id}`, { method: 'PUT', body: JSON.stringify({ firstName, lastName, email, salary, date }) });
+      setEmployees(current => current.map(employee => employee.id === id ? data.employee : employee));
+      setIsEditing(false);
+      Swal.fire({ icon: 'success', title: 'Updated!', text: `${data.employee.firstName} ${data.employee.lastName}'s data has been updated.`, showConfirmButton: false, timer: 1500 });
+    } catch (error) {
+      if (error.status === 401) onUnauthorized();
+      else Swal.fire({ icon: 'error', title: 'Update failed', text: error.message });
     }
-
-    localStorage.setItem('employees_data', JSON.stringify(employees));
-    setEmployees(employees);
-    setIsEditing(false);
-
-    Swal.fire({
-      icon: 'success',
-      title: 'Updated!',
-      text: `${employee.firstName} ${employee.lastName}'s data has been updated.`,
-      showConfirmButton: false,
-      timer: 1500,
-    });
   };
 
   return (

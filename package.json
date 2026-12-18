@@ -3,6 +3,7 @@
   "version": "3.3.0",
   "private": true,
   "homepage": "https://imew.online/",
+  "proxy": "http://localhost:3001",
   "author": {
     "name": "Safdar Jamal",
     "url": "https://safdarjamal.github.io"

@@ -1,29 +1,24 @@
 import React from 'react';
 import Swal from 'sweetalert2';
+import { api } from '../../api';
 
-const Logout = ({ setIsAuthenticated }) => {
-  const handleLogout = () => {
-    Swal.fire({
+const Logout = ({ onLogout }) => {
+  const handleLogout = async () => {
+    const result = await Swal.fire({
       icon: 'question',
       title: 'Logging Out',
       text: 'Are you sure you want to log out?',
       showCancelButton: true,
       confirmButtonText: 'Yes',
-    }).then(result => {
-      if (result.value) {
-        Swal.fire({
-          timer: 1500,
-          showConfirmButton: false,
-          willOpen: () => {
-            Swal.showLoading();
-          },
-          willClose: () => {
-            localStorage.setItem('is_authenticated', false);
-            setIsAuthenticated(false);
-          },
-        });
-      }
     });
+    if (!result.isConfirmed) return;
+    try {
+      await api('/auth/logout', { method: 'POST', body: '{}' });
+      onLogout();
+    } catch (error) {
+      if (error.status === 401) onLogout();
+      else Swal.fire({ icon: 'error', title: 'Logout failed', text: error.message });
+    }
   };
 
   return (

@@ -1,0 +1,11 @@
+{
+  "availability-zones:account=362114671207:region=ap-southeast-2": [
+    "ap-southeast-2a",
+    "ap-southeast-2b",
+    "ap-southeast-2c"
+  ],
+  "hosted-zone:account=362114671207:domainName=imew.online:region=ap-southeast-2": {
+    "Id": "/hostedzone/Z05765842ZI9F0F77I49W",
+    "Name": "imew.online."
+  }
+}

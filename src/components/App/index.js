@@ -1,22 +1,24 @@
 import React, { useState, useEffect } from 'react';
-
+import { api } from '../../api';
 import Login from '../Login';
 import Dashboard from '../Dashboard';
 
 const App = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(null);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setIsAuthenticated(JSON.parse(localStorage.getItem('is_authenticated')));
+    api('/auth/me').then(data => setUser(data.user)).catch(() => setUser(null)).finally(() => setLoading(false));
   }, []);
 
 
+  if (loading) return <p className="small-container">Loading...</p>;
   return (
     <>
-      {isAuthenticated ? (
-        <Dashboard setIsAuthenticated={setIsAuthenticated} />
+      {user ? (
+        <Dashboard onLogout={() => setUser(null)} />
       ) : (
-        <Login setIsAuthenticated={setIsAuthenticated} />
+        <Login onLogin={setUser} />
       )}
     </>
   );
